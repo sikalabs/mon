@@ -1,6 +1,8 @@
 package config
 
 import (
+	"log"
+	"os"
 	"strings"
 
 	"github.com/spf13/viper"
@@ -37,12 +39,28 @@ type Config struct {
 	} `mapstructure:"tailscale"`
 }
 
+// ConfigFile is an explicit path to the config file (set by --config flag).
+// If empty, MON_CONFIG env var is used, then ./mon.yaml and /etc/mon/mon.yaml.
+var ConfigFile string
+
 func LoadConfig() Config {
-	viper.AddConfigPath(".")
-	viper.AddConfigPath("/etc/mon")
-	viper.SetConfigName("mon")
+	configFile := ConfigFile
+	if configFile == "" {
+		configFile = os.Getenv("MON_CONFIG")
+	}
+
 	viper.SetConfigType("yaml")
-	viper.ReadInConfig()
+	if configFile != "" {
+		viper.SetConfigFile(configFile)
+		if err := viper.ReadInConfig(); err != nil {
+			log.Fatalf("Failed to read config file %s: %s", configFile, err)
+		}
+	} else {
+		viper.AddConfigPath(".")
+		viper.AddConfigPath("/etc/mon")
+		viper.SetConfigName("mon")
+		viper.ReadInConfig()
+	}
 
 	viper.SetEnvPrefix("mon")
 	viper.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))

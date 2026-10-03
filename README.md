@@ -22,6 +22,13 @@ brew install sikalabs/tap/mon
 
 Create `./mon.yaml` or `/etc/mon/mon.yaml`.
 
+Or use a custom config file path using `--config` (`-c`) flag or `MON_CONFIG` env var:
+
+```
+mon server --config ./my-mon.yaml
+MON_CONFIG=./my-mon.yaml mon server
+```
+
 Check out the config file example [mon.example.yaml](./mon.example.yaml)
 
 ## Install systemd mon.service
